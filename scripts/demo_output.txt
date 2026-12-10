@@ -1,0 +1,54 @@
+Using the contract deployed in Remix: 0x8B44A22921a96bd85C3a5BA3Ef10C4AFE5848B28
+Network chain id 1337 | fare 1.0000 ETH
+UrbanMove 0xa000...6A25 | Passenger 0x1753...d6AA | Driver 0xFD23...B9A2 | Stranger 0x15Ed...2f83
+
+UrbanMove registers the driver (NTA licence checked off-chain):
+  tx 0x9723f07485fbe24f...  block 2  gas 47606
+
+=== OUTPUT 3: Passenger books and pays ============================
+  tx 0xea1350a39acc7a17...  block 3  gas 96872
+  RideBooked event: ride #1, fare 1.0000 ETH
+  Passenger balance 1000.0000 ETH -> 998.9999 ETH
+  Held in escrow by the contract: 1.0000 ETH
+  [PASS] ride status is Requested
+
+=== OUTPUT 4: Licensed driver accepts the ride ====================
+  tx 0x1f88a005685bf374...  block 4  gas 74427
+  getRide(1): passenger 0x1753...d6AA, driver 0xFD23...B9A2, fare 1.0000 ETH, status Accepted
+  [PASS] ride status is Accepted and driver saved
+
+=== OUTPUT 5: Driver completes the ride and is paid ===============
+  tx 0x5d8c5d3380a97626...  block 5  gas 42988
+  Driver balance 999.9999 ETH -> 1000.9999 ETH  (+fare, minus gas)
+  Escrow now: 0.0000 ETH
+  [PASS] ride status is Completed
+  [PASS] driver received the fare
+
+=== OUTPUT 6: Passenger cancels and gets a full refund ============
+  tx 0xb08d0b67b484377b...  block 6  gas 79772
+  Ride #2 booked, escrow 1.0000 ETH
+  tx 0xe93ebcfc66fca49a...  block 7  gas 60146
+  RideCancelled event: refund 1.0000 ETH
+  Passenger balance 997.9999 ETH -> 998.9998 ETH
+  [PASS] ride status is Cancelled
+  [PASS] full fare refunded, escrow empty
+
+=== OUTPUT 7: Wrong caller rejected ===============================
+  tx 0x882d2b893e9d82eb...  block 8  gas 79772
+  [PASS] stranger registers a driver  ->  reverted: "Only UrbanMove"
+  [PASS] unlicensed stranger accepts  ->  reverted: "Driver not licensed"
+  tx 0x967252e6f8a0052b...  block 9  gas 74427
+  [PASS] stranger completes the ride  ->  reverted: "Only the driver"
+  [PASS] stranger cancels the ride  ->  reverted: "Only the passenger"
+
+=== OUTPUT 8: Wrong fare and wrong state rejected =================
+  [PASS] book with half the fare  ->  reverted: "Wrong fare"
+  [PASS] book with double the fare  ->  reverted: "Wrong fare"
+  [PASS] accept a ride already taken  ->  reverted: "Ride not available"
+  [PASS] cancel a completed ride  ->  reverted: "Cannot cancel now"
+  [PASS] complete a ride twice  ->  reverted: "Ride not accepted"
+  [PASS] accept a ride that does not exist  ->  reverted: "Ride does not exist"
+  tx 0x57b353b0385df9f2...  block 10  gas 43250
+
+RESULT: 16/16 checks passed | rides booked: 3 | escrow: 0.0000 ETH
+Output saved to scripts/demo_output.txt (Thu Dec 10 22:30:50 GMTST 2026)
